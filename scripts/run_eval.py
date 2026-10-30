@@ -12,7 +12,8 @@
 #
 # Output: eval/results/<run_name>/
 #   answers.jsonl    one line per question: answer, citations, the
-#                    retrieved chunks (rank, score, chunk ID), latency,
+#                    retrieved chunks (rank, score, chunk ID, and for
+#                    hybrid each method's rank and score), latency,
 #                    LLM tokens and estimated cost, trace ID, error
 #   run_config.json  everything needed to reproduce and compare the
 #                    run: settings, models, prompt version, checksums of
@@ -52,7 +53,7 @@ from rag.documents import load_chunks  # noqa: E402
 from rag.generation import get_answer_llm  # noqa: E402
 from rag.golden_set import find_golden_set_problems, load_golden_set  # noqa: E402
 from rag.pipeline import AnswerResult, answer_question  # noqa: E402
-from rag.retrieval import RETRIEVERS, get_retriever  # noqa: E402
+from rag.retrieval import RETRIEVERS, get_retriever, retrieval_settings  # noqa: E402
 from rag.tracing import TRACING_ENABLED, flush  # noqa: E402
 
 
@@ -135,6 +136,8 @@ def answer_record_from_result(golden_record: dict[str, Any], result: AnswerResul
                 "score": round(item.score, 4),
                 "chunk_id": item.chunk["chunk_id"],
                 "source_url": item.chunk["source_url"],
+                # Hybrid only: each method's rank and score for this chunk.
+                **({"scores_by_method": item.scores_by_method} if item.scores_by_method else {}),
             }
             for item in result.retrieved_chunks
         ],
@@ -305,6 +308,8 @@ def main():
             "embedding_model": config.EMBEDDING_MODEL,
             "collection": config.COLLECTION_NAME,
             "workers": args.workers,
+            # e.g. hybrid: candidate pool per method and the RRF constant
+            **retrieval_settings(args.mode),
         },
         "llm_prices_usd_per_1m_tokens": config.LLM_PRICES_USD_PER_1M_TOKENS.get(config.LLM_MODEL),
         "corpus": {

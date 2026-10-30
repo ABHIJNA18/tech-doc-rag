@@ -12,3 +12,4 @@ langchain==1.4.3
 pyyaml==6.0.3
 fastapi==0.142.2
 uvicorn[standard]==0.54.0
+rank_bm25==0.2.2

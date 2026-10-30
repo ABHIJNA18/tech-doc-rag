@@ -68,6 +68,37 @@ def evidence_chunk_ids(golden_record: dict[str, Any]) -> set[str]:
     return {chunk_id for item in golden_record["evidence"] for chunk_id in item["chunk_ids"]}
 
 
+# Checks where the answer-holding chunks of one question ended up in a search result list.
+# takes one golden question and the list of chunk IDs a retriever returned, in rank order. It checks where the chunks that hold the answer (the question’s “evidence”) ended up in that list. It only compares IDs: it doesn’t search, call the LLM or look at the answer text.
+def retrieval_checks(golden_record: dict[str, Any], retrieved_chunk_ids: list[str]) -> dict[str, Any]:
+    """
+    For an answerable question: the rank of the first evidence chunk
+    (None if none was retrieved), hit@1/3/5, the reciprocal rank (for
+    MRR) and how many of its evidence items were retrieved. Shared by
+    score_eval.py (grading full runs) and compare_retrievers.py
+    (search-only comparison), so both compute the same numbers.
+    """
+
+    evidence_ids = evidence_chunk_ids(golden_record)
+    first_evidence_rank = next(
+        (rank for rank, chunk_id in enumerate(retrieved_chunk_ids, 1) if chunk_id in evidence_ids), None
+    )
+    evidence_items_found = sum(
+        1 for item in golden_record["evidence"] if set(item["chunk_ids"]) & set(retrieved_chunk_ids)
+    )
+
+    return {
+        "first_evidence_rank": first_evidence_rank,
+        "hit_at_1": first_evidence_rank is not None and first_evidence_rank <= 1,
+        "hit_at_3": first_evidence_rank is not None and first_evidence_rank <= 3,
+        "hit_at_5": first_evidence_rank is not None and first_evidence_rank <= 5,
+        "reciprocal_rank": 1 / first_evidence_rank if first_evidence_rank else 0.0,
+        "evidence_items_found": evidence_items_found,
+        "evidence_items_total": len(golden_record["evidence"]),
+        "evidence_recall": evidence_items_found / len(golden_record["evidence"]),
+    }
+
+
 # Lists everything wrong with one question of the answer key.
 def find_golden_record_problems(
     golden_record: dict[str, Any], chunks_by_id: dict[str, dict[str, Any]]

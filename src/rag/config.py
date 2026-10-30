@@ -53,12 +53,19 @@ EMBEDDING_MODEL = os.environ.get("RAG_EMBEDDING_MODEL", "text-embedding-3-small"
 # Retrieval
 # ---------------------------------------------------------
 
-# Which retrieval method to use by default ("vector" for now; phase 2
-# adds e.g. "bm25", "hybrid", "hybrid_rerank"). See rag/retrieval.py.
+# Which retrieval method to use by default: "vector", "bm25" or
+# "hybrid" (phase 2 adds e.g. "hybrid_rerank"). See rag/retrieval.py.
 RETRIEVAL_MODE = os.environ.get("RAG_RETRIEVAL_MODE", "vector")
 
 # How many chunks to retrieve per question.
 TOP_K = int(os.environ.get("RAG_TOP_K", "5"))
+
+# Hybrid search: how many chunks vector search and BM25 each fetch
+# before the two lists are merged (the candidate pool), and the
+# constant in the Reciprocal Rank Fusion formula 1 / (constant + rank).
+# 60 is the standard value from the paper that introduced RRF.
+HYBRID_CANDIDATES_PER_METHOD = int(os.environ.get("RAG_HYBRID_CANDIDATES_PER_METHOD", "20"))
+RRF_CONSTANT = int(os.environ.get("RAG_RRF_CONSTANT", "60"))
 
 
 # ---------------------------------------------------------
