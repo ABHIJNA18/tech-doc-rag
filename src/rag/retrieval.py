@@ -11,20 +11,25 @@
 # one at a time, e.g.:
 #
 #     retrieve(question, mode="vector")         # phase 1 baseline
-#     retrieve(question, mode="hybrid")         # phase 2 (to be added)
+#     retrieve(question, mode="hybrid")         # phase 2
 #
 # Implemented so far:
 #   - "vector": semantic search in Chroma (embedding similarity)
+#   - "bm25":   keyword search (matching words, rare words count more)
+#   - "hybrid": both of the above, merged with Reciprocal Rank Fusion
 # ---------------------------------------------------------
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Protocol
 
+from rank_bm25 import BM25Okapi
+
 from rag import config
-from rag.documents import document_to_chunk
+from rag.documents import chunk_to_document, document_to_chunk, load_chunks
+from rag.keyword_tokenizer import tokenize_for_keyword_search
 from rag.tracing import observe, update_current_span
 from rag.vectorstore import make_embeddings, open_vector_store
 
@@ -35,27 +40,39 @@ class RetrievedChunk:
     One search result: the chunk record (with real lists, ready for
     citations), its relevance score (higher = more relevant) and its
     rank (1 = best).
+
+    Hybrid results also keep each method's own rank and score in
+    scores_by_method, e.g. {"vector": {"rank": 3, "score": 0.595},
+    "bm25": {"rank": 1, "score": 14.2}}: the fused score only reflects
+    positions, so a later "nothing relevant found" check needs the
+    vector similarity. Empty for single-method results.
     """
 
     chunk: dict[str, Any]
     score: float
     rank: int
     retriever: str
+    scores_by_method: dict[str, dict[str, float]] = field(default_factory=dict)
 
+    # Gives a short version of this result for traces and logs.
     def summary(self) -> dict[str, Any]:
         """
         Compact view for traces and logs.
         """
 
         header = self.chunk["text"].split("\n", 1)[0]
-
-        return {
+        compact_view = {
             "rank": self.rank,
             "score": round(self.score, 4),
             "chunk_id": self.chunk["chunk_id"],
             "source_url": self.chunk["source_url"],
             "header": header,
         }
+
+        if self.scores_by_method:
+            compact_view["scores_by_method"] = self.scores_by_method
+
+        return compact_view
 
 
 class Retriever(Protocol):
@@ -96,11 +113,157 @@ class VectorRetriever:
         ]
 
 
-# Name -> retrieval method. Phase 2 adds BM25, hybrid and reranked
-# retrieval here.
+class BM25Retriever:
+    """
+    Keyword search with BM25: a chunk scores high when it contains the
+    question's words, especially rare ones ("429" counts far more than
+    "error"), with diminishing returns for repeats and no advantage
+    for simply being long. Library defaults: k1=1.5, b=0.75.
+
+    The keyword index is built in memory from chunks.jsonl when the
+    retriever is created (well under a second for our 439 chunks);
+    nothing is stored on disk. Text is cut into words by
+    tokenize_for_keyword_search (see keyword_tokenizer.py), and the
+    chunk text includes its header line, so product and page names
+    can match too.
+
+    Chunks that share no word with the question (score 0) are never
+    returned, so a search can return fewer than k chunks.
+    """
+
+    name = "bm25"
+
+    # Reads all chunks and builds the keyword index from their text.
+    def __init__(self) -> None:
+        # Round trip through a Document so the chunk records have
+        # exactly the same fields as the ones vector search returns.
+        self.chunks = [document_to_chunk(chunk_to_document(chunk)) for chunk in load_chunks(config.CHUNKS_FILE)]
+        self.keyword_index = BM25Okapi([tokenize_for_keyword_search(chunk["text"]) for chunk in self.chunks])
+
+    # Scores every chunk against the question's words and returns the k best matches.
+    def search(self, question: str, k: int) -> list[RetrievedChunk]:
+        chunk_scores = self.keyword_index.get_scores(tokenize_for_keyword_search(question))
+        # Highest score first; equal scores keep the chunks.jsonl order.
+        best_positions = sorted(range(len(self.chunks)), key=lambda position: -chunk_scores[position])
+
+        matching_positions = [position for position in best_positions if chunk_scores[position] > 0][:k]
+
+        return [
+            RetrievedChunk(chunk=self.chunks[position], score=float(chunk_scores[position]), rank=rank, retriever=self.name)
+            for rank, position in enumerate(matching_positions, 1)
+        ]
+
+
+# Merges several ranked result lists into one, rewarding chunks that rank well in more than one list.
+def reciprocal_rank_fusion(
+    results_by_method: dict[str, list[RetrievedChunk]],
+    k: int,
+    rrf_constant: int,
+    retriever_name: str = "hybrid",
+) -> list[RetrievedChunk]:
+    """
+    Reciprocal Rank Fusion (RRF): each list gives a chunk
+    1 / (rrf_constant + rank) points, and a chunk's fused score is the
+    sum over the lists it appears in. Only positions count, so scores
+    on different scales (cosine similarity, BM25) can be combined.
+
+    Example with rrf_constant=60: rank 1 in one list and rank 3 in the
+    other gives 1/61 + 1/63 = 0.0323, which beats rank 1 in a single
+    list (1/61 = 0.0164). The constant keeps the gap between positions
+    small, so agreement between the lists matters more than one list's
+    top spot.
+
+    Equal fused scores are ordered by the rank in the first list of
+    results_by_method, then by chunk_id, so the result never changes
+    between runs. Returns the k best, with each method's rank and
+    score in scores_by_method.
+    """
+
+    fused_by_chunk_id: dict[str, dict[str, Any]] = {}
+
+    for method_name, method_results in results_by_method.items():
+        for result in method_results:
+            chunk_id = result.chunk["chunk_id"]
+            entry = fused_by_chunk_id.setdefault(chunk_id, {"chunk": result.chunk, "score": 0.0, "scores_by_method": {}})
+            entry["score"] += 1 / (rrf_constant + result.rank)
+            entry["scores_by_method"][method_name] = {"rank": result.rank, "score": round(result.score, 4)}
+
+    first_method_name = next(iter(results_by_method), None)
+
+    # Sort key: highest fused score, then best rank in the first list, then chunk_id.
+    def fused_order(item: tuple[str, dict[str, Any]]) -> tuple[float, float, str]:
+        chunk_id, entry = item
+        first_method_rank = entry["scores_by_method"].get(first_method_name, {}).get("rank", float("inf"))
+        return (-entry["score"], first_method_rank, chunk_id)
+
+    best_entries = sorted(fused_by_chunk_id.items(), key=fused_order)[:k]
+
+    return [
+        RetrievedChunk(
+            chunk=entry["chunk"],
+            score=entry["score"],
+            rank=rank,
+            retriever=retriever_name,
+            scores_by_method=entry["scores_by_method"],
+        )
+        for rank, (_, entry) in enumerate(best_entries, 1)
+    ]
+
+
+class HybridRetriever:
+    """
+    Vector search and BM25 together: each fetches its own top
+    config.HYBRID_CANDIDATES_PER_METHOD chunks (20), the two lists are
+    merged with Reciprocal Rank Fusion (config.RRF_CONSTANT, 60), and
+    the k best go to the LLM. Vector search finds chunks with the same
+    meaning, BM25 the ones with the same exact words (identifiers,
+    error codes), and chunks both of them like rise to the top.
+
+    The fused score only reflects positions (about 0.01-0.03), so it
+    says nothing about how relevant the best chunk is; each result
+    keeps the vector similarity and BM25 score in scores_by_method.
+    Ties are broken by vector rank.
+    """
+
+    name = "hybrid"
+
+    # Reuses the vector and keyword retrievers (each is only set up once).
+    def __init__(self) -> None:
+        self.vector_retriever = get_retriever(VectorRetriever.name)
+        self.keyword_retriever = get_retriever(BM25Retriever.name)
+
+    # Runs both searches on the question and merges their results into the k best chunks.
+    def search(self, question: str, k: int) -> list[RetrievedChunk]:
+        candidates_per_method = max(k, config.HYBRID_CANDIDATES_PER_METHOD)
+
+        return reciprocal_rank_fusion(
+            {
+                VectorRetriever.name: self.vector_retriever.search(question, candidates_per_method),
+                BM25Retriever.name: self.keyword_retriever.search(question, candidates_per_method),
+            },
+            k=k,
+            rrf_constant=config.RRF_CONSTANT,
+            retriever_name=self.name,
+        )
+
+
+# Name -> retrieval method. Phase 2 adds reranked retrieval here later.
 RETRIEVERS: dict[str, type] = {
     VectorRetriever.name: VectorRetriever,
+    BM25Retriever.name: BM25Retriever,
+    HybridRetriever.name: HybridRetriever,
 }
+
+
+# Lists the settings a retrieval mode uses, so evaluation runs can record them.
+def retrieval_settings(mode: str) -> dict[str, Any]:
+    if mode == HybridRetriever.name:
+        return {
+            "hybrid_candidates_per_method": config.HYBRID_CANDIDATES_PER_METHOD,
+            "rrf_constant": config.RRF_CONSTANT,
+        }
+
+    return {}
 
 
 @lru_cache(maxsize=None)

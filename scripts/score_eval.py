@@ -70,7 +70,7 @@ os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from rag import config  # noqa: E402  (also loads the API keys from .env)
-from rag.golden_set import QUESTION_TYPES, evidence_chunk_ids, load_golden_set  # noqa: E402
+from rag.golden_set import QUESTION_TYPES, evidence_chunk_ids, load_golden_set, retrieval_checks  # noqa: E402
 from rag.llm_costs import estimate_llm_cost_usd  # noqa: E402
 
 import ragas  # noqa: E402
@@ -170,28 +170,10 @@ def code_checks(golden_record: dict[str, Any], answer_record: dict[str, Any]) ->
     checks: dict[str, Any] = {}
 
     if golden_record["answerable"]:
-        evidence_ids = evidence_chunk_ids(golden_record)
-        first_evidence_rank = next(
-            (rank for rank, chunk_id in enumerate(retrieved_ids, 1) if chunk_id in evidence_ids), None
-        )
-        evidence_items_found = sum(
-            1 for item in golden_record["evidence"] if set(item["chunk_ids"]) & set(retrieved_ids)
-        )
         cited_ids = {citation["chunk_id"] for citation in answer_record["citations"]}
 
-        checks.update(
-            {
-                "first_evidence_rank": first_evidence_rank,
-                "hit_at_1": first_evidence_rank is not None and first_evidence_rank <= 1,
-                "hit_at_3": first_evidence_rank is not None and first_evidence_rank <= 3,
-                "hit_at_5": first_evidence_rank is not None and first_evidence_rank <= 5,
-                "reciprocal_rank": 1 / first_evidence_rank if first_evidence_rank else 0.0,
-                "evidence_items_found": evidence_items_found,
-                "evidence_items_total": len(golden_record["evidence"]),
-                "evidence_recall": evidence_items_found / len(golden_record["evidence"]),
-                "cites_evidence_chunk": bool(cited_ids & evidence_ids),
-            }
-        )
+        checks.update(retrieval_checks(golden_record, retrieved_ids))
+        checks["cites_evidence_chunk"] = bool(cited_ids & evidence_chunk_ids(golden_record))
 
     plain_answer = plain_answer_text(answer)
     missing_terms = [term for term in golden_record["required_terms"] if term.lower() not in plain_answer]
