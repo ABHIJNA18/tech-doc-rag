@@ -53,8 +53,9 @@ EMBEDDING_MODEL = os.environ.get("RAG_EMBEDDING_MODEL", "text-embedding-3-small"
 # Retrieval
 # ---------------------------------------------------------
 
-# Which retrieval method to use by default: "vector", "bm25" or
-# "hybrid" (phase 2 adds e.g. "hybrid_rerank"). See rag/retrieval.py.
+# Which retrieval method to use by default: "vector", "bm25",
+# "hybrid" or "hybrid_rerank" (needs COHERE_API_KEY). See
+# rag/retrieval.py.
 RETRIEVAL_MODE = os.environ.get("RAG_RETRIEVAL_MODE", "vector")
 
 # How many chunks to retrieve per question.
@@ -66,6 +67,22 @@ TOP_K = int(os.environ.get("RAG_TOP_K", "5"))
 # 60 is the standard value from the paper that introduced RRF.
 HYBRID_CANDIDATES_PER_METHOD = int(os.environ.get("RAG_HYBRID_CANDIDATES_PER_METHOD", "20"))
 RRF_CONSTANT = int(os.environ.get("RAG_RRF_CONSTANT", "60"))
+
+# Reranking ("hybrid_rerank"): the Cohere model that scores all merged
+# hybrid candidates (20-40 chunks), how long to wait for one reply, and
+# how often to try when Cohere is busy or its rate limit is reached.
+# "rerank-v5.0-fast" is the quicker, cheaper alternative.
+RERANKER_MODEL = os.environ.get("RAG_RERANKER_MODEL", "rerank-v5.0-pro")
+RERANKER_TIMEOUT_SECONDS = float(os.environ.get("RAG_RERANKER_TIMEOUT_SECONDS", "30"))
+RERANKER_MAX_ATTEMPTS = int(os.environ.get("RAG_RERANKER_MAX_ATTEMPTS", "6"))
+
+# Cohere prices in USD per 1 million input tokens (as of 2026-12-28;
+# https://cohere.com/blog/rerank-5). Models missing here get no cost
+# estimate.
+RERANKER_PRICES_USD_PER_1M_TOKENS = {
+    "rerank-v5.0-pro": 0.05,
+    "rerank-v5.0-fast": 0.02,
+}
 
 
 # ---------------------------------------------------------

@@ -12,11 +12,14 @@
 #
 #     retrieve(question, mode="vector")         # phase 1 baseline
 #     retrieve(question, mode="hybrid")         # phase 2
+#     retrieve(question, mode="hybrid_rerank")  # phase 2
 #
 # Implemented so far:
 #   - "vector": semantic search in Chroma (embedding similarity)
 #   - "bm25":   keyword search (matching words, rare words count more)
 #   - "hybrid": both of the above, merged with Reciprocal Rank Fusion
+#   - "hybrid_rerank": all chunks found by both searches, put in a new
+#               order by a reranker model (see reranker.py)
 # ---------------------------------------------------------
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from rank_bm25 import BM25Okapi
 from rag import config
 from rag.documents import chunk_to_document, document_to_chunk, load_chunks
 from rag.keyword_tokenizer import tokenize_for_keyword_search
+from rag.reranker import CohereReranker
 from rag.tracing import observe, update_current_span
 from rag.vectorstore import make_embeddings, open_vector_store
 
@@ -45,7 +49,8 @@ class RetrievedChunk:
     scores_by_method, e.g. {"vector": {"rank": 3, "score": 0.595},
     "bm25": {"rank": 1, "score": 14.2}}: the fused score only reflects
     positions, so a later "nothing relevant found" check needs the
-    vector similarity. Empty for single-method results.
+    vector similarity. Reranked results also have a "hybrid" entry: the
+    position before reranking. Empty for single-method results.
     """
 
     chunk: dict[str, Any]
@@ -232,36 +237,130 @@ class HybridRetriever:
         self.vector_retriever = get_retriever(VectorRetriever.name)
         self.keyword_retriever = get_retriever(BM25Retriever.name)
 
-    # Runs both searches on the question and merges their results into the k best chunks.
-    def search(self, question: str, k: int) -> list[RetrievedChunk]:
-        candidates_per_method = max(k, config.HYBRID_CANDIDATES_PER_METHOD)
+    # Runs both searches and merges them into one list without duplicates, keeping every chunk found.
+    def collect_candidates(self, question: str, candidates_per_method: int) -> list[RetrievedChunk]:
+        """
+        With 20 per method this gives 20 to 40 chunks: 20 when both
+        searches found the same ones, 40 when they share none.
+        """
 
         return reciprocal_rank_fusion(
             {
                 VectorRetriever.name: self.vector_retriever.search(question, candidates_per_method),
                 BM25Retriever.name: self.keyword_retriever.search(question, candidates_per_method),
             },
-            k=k,
+            k=2 * candidates_per_method,
             rrf_constant=config.RRF_CONSTANT,
             retriever_name=self.name,
         )
 
+    # Returns the k best chunks of the merged list.
+    def search(self, question: str, k: int) -> list[RetrievedChunk]:
+        return self.collect_candidates(question, max(k, config.HYBRID_CANDIDATES_PER_METHOD))[:k]
 
-# Name -> retrieval method. Phase 2 adds reranked retrieval here later.
+
+@dataclass
+class RerankedSearch:
+    """
+    One reranked search with the details the search comparison reports:
+    which chunks the reranker got to see, tokens billed by Cohere, and
+    time lost to retries (e.g. a rate limit).
+    """
+
+    results: list[RetrievedChunk]
+    candidate_chunk_ids: list[str]
+    billed_input_tokens: int = 0
+    retry_wait_seconds: float = 0.0
+
+
+class HybridRerankRetriever:
+    """
+    Hybrid search followed by a reranker:
+
+      1. vector search and BM25 each fetch 20 chunks
+         (config.HYBRID_CANDIDATES_PER_METHOD)
+      2. the two lists are merged and duplicates removed (20-40 chunks)
+      3. the reranker reads the question with each of them and scores
+         how relevant it is
+      4. the k best scores go to the LLM
+
+    ALL merged chunks are scored, not only hybrid's own top k: a
+    reranker can only reorder what it is given, so a chunk that hybrid
+    ranked low still gets a chance.
+
+    The score is Cohere's relevance score (0 to 1). scores_by_method
+    keeps the vector, BM25 and hybrid ranks, to show what moved. Equal
+    scores keep the hybrid order.
+    """
+
+    name = "hybrid_rerank"
+
+    # Reuses the hybrid search and sets up the reranker (tests pass their own fakes).
+    def __init__(self, hybrid_retriever: HybridRetriever | None = None, reranker: CohereReranker | None = None) -> None:
+        # The reranker first: a missing key should fail before anything is loaded.
+        self.reranker = reranker or CohereReranker()
+        self.hybrid_retriever = hybrid_retriever or get_retriever(HybridRetriever.name)
+
+    # Collects the candidates, scores them all with the reranker and keeps the k best.
+    def search_with_details(self, question: str, k: int) -> RerankedSearch:
+        candidates = self.hybrid_retriever.collect_candidates(question, max(k, config.HYBRID_CANDIDATES_PER_METHOD))
+
+        if not candidates:
+            return RerankedSearch(results=[], candidate_chunk_ids=[])
+
+        rerank_response = self.reranker.score_texts(question, [candidate.chunk["text"] for candidate in candidates])
+
+        # Highest relevance first; candidates are in hybrid order, and sorting keeps that order for equal scores.
+        scored_candidates = sorted(
+            zip(candidates, rerank_response.relevance_scores, strict=True),
+            key=lambda candidate_and_score: -candidate_and_score[1],
+        )
+
+        return RerankedSearch(
+            results=[
+                RetrievedChunk(
+                    chunk=candidate.chunk,
+                    score=relevance_score,
+                    rank=rank,
+                    retriever=self.name,
+                    scores_by_method={
+                        **candidate.scores_by_method,
+                        HybridRetriever.name: {"rank": candidate.rank, "score": round(candidate.score, 4)},
+                    },
+                )
+                for rank, (candidate, relevance_score) in enumerate(scored_candidates[:k], 1)
+            ],
+            candidate_chunk_ids=[candidate.chunk["chunk_id"] for candidate in candidates],
+            billed_input_tokens=rerank_response.billed_input_tokens,
+            retry_wait_seconds=rerank_response.retry_wait_seconds,
+        )
+
+    # Returns the k best chunks after reranking.
+    def search(self, question: str, k: int) -> list[RetrievedChunk]:
+        return self.search_with_details(question, k).results
+
+
+# Name -> retrieval method.
 RETRIEVERS: dict[str, type] = {
     VectorRetriever.name: VectorRetriever,
     BM25Retriever.name: BM25Retriever,
     HybridRetriever.name: HybridRetriever,
+    HybridRerankRetriever.name: HybridRerankRetriever,
 }
 
 
 # Lists the settings a retrieval mode uses, so evaluation runs can record them.
 def retrieval_settings(mode: str) -> dict[str, Any]:
+    hybrid_settings = {
+        "hybrid_candidates_per_method": config.HYBRID_CANDIDATES_PER_METHOD,
+        "rrf_constant": config.RRF_CONSTANT,
+    }
+
     if mode == HybridRetriever.name:
-        return {
-            "hybrid_candidates_per_method": config.HYBRID_CANDIDATES_PER_METHOD,
-            "rrf_constant": config.RRF_CONSTANT,
-        }
+        return hybrid_settings
+
+    if mode == HybridRerankRetriever.name:
+        return {**hybrid_settings, "reranker_model": config.RERANKER_MODEL}
 
     return {}
 
