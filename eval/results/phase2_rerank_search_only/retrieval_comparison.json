@@ -1,0 +1,1345 @@
+{
+  "run_name": "phase2_rerank_search_only",
+  "created_at": "2026-12-30T15:10:46+00:00",
+  "modes": [
+    "hybrid",
+    "hybrid_rerank"
+  ],
+  "answerable_questions": 42,
+  "settings": {
+    "top_k": 5,
+    "embedding_model": "text-embedding-3-small",
+    "hybrid_settings": {
+      "hybrid_candidates_per_method": 20,
+      "rrf_constant": 60
+    },
+    "hybrid_rerank_settings": {
+      "hybrid_candidates_per_method": 20,
+      "rrf_constant": 60,
+      "reranker_model": "rerank-v5.0-pro"
+    }
+  },
+  "corpus_chunks_sha256": "72cc4160dd59edbbd9cec33d97894a28685269e363392c48ed7cdb5c38e25761",
+  "golden_set_sha256": "d52cd417c406ac77c2afdea1b0d11e8b259819fd8636b323b9c6915bbaf9ebf7",
+  "git": {
+    "commit": "1918fda",
+    "dirty": false
+  },
+  "overall": {
+    "hybrid": {
+      "questions": 42,
+      "hit_at_1": 0.69,
+      "hit_at_3": 0.905,
+      "hit_at_5": 0.976,
+      "mrr": 0.804,
+      "evidence_recall": 0.976,
+      "all_evidence_found_multi": 1.0
+    },
+    "hybrid_rerank": {
+      "questions": 42,
+      "hit_at_1": 0.905,
+      "hit_at_3": 1.0,
+      "hit_at_5": 1.0,
+      "mrr": 0.948,
+      "evidence_recall": 1.0,
+      "all_evidence_found_multi": 1.0
+    }
+  },
+  "search_seconds": {
+    "hybrid": {
+      "p50": 0.167,
+      "p95": 0.454
+    },
+    "hybrid_rerank": {
+      "p50": 0.615,
+      "p95": 0.717
+    }
+  },
+  "reranking": {
+    "hybrid_rerank": {
+      "candidates_mean": 28.6,
+      "evidence_not_in_candidates": [],
+      "billed_input_tokens": 520054,
+      "cost_usd": 0.026003,
+      "retry_wait_seconds": 252.3
+    }
+  },
+  "by_type": {
+    "api_fact": {
+      "hybrid": {
+        "questions": 8,
+        "hit_at_1": 0.625,
+        "hit_at_3": 0.75,
+        "hit_at_5": 0.875,
+        "mrr": 0.713,
+        "evidence_recall": 0.875,
+        "all_evidence_found_multi": null
+      },
+      "hybrid_rerank": {
+        "questions": 8,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      }
+    },
+    "exact_identifier": {
+      "hybrid": {
+        "questions": 7,
+        "hit_at_1": 0.571,
+        "hit_at_3": 0.857,
+        "hit_at_5": 1.0,
+        "mrr": 0.743,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      },
+      "hybrid_rerank": {
+        "questions": 7,
+        "hit_at_1": 0.857,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.929,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      }
+    },
+    "how_to": {
+      "hybrid": {
+        "questions": 7,
+        "hit_at_1": 0.714,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.857,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": 1.0
+      },
+      "hybrid_rerank": {
+        "questions": 7,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": 1.0
+      }
+    },
+    "faq": {
+      "hybrid": {
+        "questions": 6,
+        "hit_at_1": 0.833,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.917,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      },
+      "hybrid_rerank": {
+        "questions": 6,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      }
+    },
+    "paraphrased": {
+      "hybrid": {
+        "questions": 6,
+        "hit_at_1": 0.667,
+        "hit_at_3": 0.833,
+        "hit_at_5": 1.0,
+        "mrr": 0.756,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      },
+      "hybrid_rerank": {
+        "questions": 6,
+        "hit_at_1": 0.5,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.722,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      }
+    },
+    "multi_chunk": {
+      "hybrid": {
+        "questions": 5,
+        "hit_at_1": 0.6,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 0.767,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": 1.0
+      },
+      "hybrid_rerank": {
+        "questions": 5,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": 1.0
+      }
+    },
+    "definition": {
+      "hybrid": {
+        "questions": 3,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      },
+      "hybrid_rerank": {
+        "questions": 3,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0,
+        "evidence_recall": 1.0,
+        "all_evidence_found_multi": null
+      }
+    }
+  },
+  "per_question": {
+    "q01": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 5,
+        "hybrid_rerank": 2
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:error-codes:chunk:0",
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:error-codes:chunk:3",
+          "ai:ai-model-hub:how-tos:chunk:3",
+          "ai:ai-model-hub:error-codes:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:error-codes:chunk:1",
+          "ai:ai-model-hub:error-codes:chunk:3",
+          "ai:ai-model-hub:error-codes:chunk:2",
+          "ai:ai-model-hub:how-tos:chunk:3"
+        ]
+      }
+    },
+    "q02": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:databases:in-memory-db:replica-set:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:retrieve-all-replicaset:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:1"
+        ]
+      }
+    },
+    "q03": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:models:chunk:2"
+        ],
+        "hybrid_rerank": [
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:models:chunk:2",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:0"
+        ]
+      }
+    },
+    "q04": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 3,
+        "hybrid_rerank": 2
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:databases:in-memory-db:replica-set:retrieve-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:retrieve-all-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "api-reference:databases:in-memory-db:models:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:retrieve-all-replicaset:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:4",
+          "api-reference:databases:in-memory-db:models:chunk:8",
+          "api-reference:databases:in-memory-db:models:chunk:5"
+        ]
+      }
+    },
+    "q05": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:trial-conditions:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:2",
+          "support:faq:trial-conditions:chunk:1",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:general-information:service-catalog:chunk:2"
+        ],
+        "hybrid_rerank": [
+          "support:faq:trial-conditions:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:faq:trial-conditions:chunk:1",
+          "support:faq:frequently-asked-questions:chunk:2",
+          "support:general-information:service-catalog:chunk:41"
+        ]
+      }
+    },
+    "q06": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:faqs:chunk:1",
+          "ai:ai-model-hub:error-codes:chunk:2",
+          "ai:ai-model-hub:faqs:chunk:0",
+          "ai:ai-model-hub:error-codes:chunk:3",
+          "ai:ai-model-hub:error-codes:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:faqs:chunk:1",
+          "ai:ai-model-hub:error-codes:chunk:2",
+          "ai:ai-model-hub:error-codes:chunk:1",
+          "ai:ai-model-hub:faqs:chunk:0",
+          "support:general-information:service-catalog:chunk:3"
+        ]
+      }
+    },
+    "q07": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:3",
+          "support:faq:account-settings:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "backup-and-storage:backup-service:overview:data-security:chunk:0",
+          "support:general-information:service-catalog:chunk:8"
+        ],
+        "hybrid_rerank": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:3",
+          "backup-and-storage:backup-service:overview:data-security:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "backup-and-storage:backup-service:how-tos:apply-backup-encryption:chunk:0",
+          "support:faq:account-settings:chunk:0"
+        ]
+      }
+    },
+    "q08": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:5",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:5",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:2",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:5",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:1",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:5",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:2"
+        ]
+      }
+    },
+    "q09": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent-windows:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:0",
+          "backup-and-storage:backup-service:how-tos:update-agent-version:chunk:0",
+          "backup-and-storage:backup-service:how-tos:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent-windows:chunk:0",
+          "backup-and-storage:backup-service:overview:chunk:1",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:5"
+        ]
+      }
+    },
+    "q11": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:how-tos:access-management:chunk:2",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "ai:ai-model-hub:ai-model-hub:chunk:3"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:how-tos:access-management:chunk:2",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:0",
+          "ai:ai-model-hub:ai-model-hub:chunk:3"
+        ]
+      }
+    },
+    "q12": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:how-tos:access-management:chunk:1",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:2",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:how-tos:access-management:chunk:1",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:2",
+          "ai:ai-model-hub:how-tos:chunk:0",
+          "ai:ai-model-hub:chunk:0"
+        ]
+      }
+    },
+    "q13": {
+      "type": "multi_chunk",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:0",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:2",
+          "ai:ai-model-hub:ai-model-hub:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:2",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:0",
+          "ai:ai-model-hub:faqs:chunk:0"
+        ]
+      }
+    },
+    "q14": {
+      "type": "multi_chunk",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:error-codes:chunk:3",
+          "ai:ai-model-hub:error-codes:chunk:1",
+          "ai:ai-model-hub:error-codes:chunk:2",
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:faqs:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:error-codes:chunk:1",
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:error-codes:chunk:2",
+          "ai:ai-model-hub:error-codes:chunk:3",
+          "ai:ai-model-hub:how-tos:chunk:3"
+        ]
+      }
+    },
+    "q15": {
+      "type": "definition",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:general-information:glossary-of-terms:chunk:83",
+          "support:general-information:service-catalog:chunk:14",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:5",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:1",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "support:general-information:glossary-of-terms:chunk:83",
+          "support:general-information:service-catalog:chunk:11",
+          "support:general-information:service-catalog:chunk:13",
+          "support:general-information:service-catalog:chunk:14",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:1"
+        ]
+      }
+    },
+    "q16": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:2",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:1",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:update-a-vm-auto-scaling-group-by-id:chunk:2",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:5",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:update-a-vm-auto-scaling-group-by-id:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:1",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:update-a-vm-auto-scaling-group-by-id:chunk:1",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:5",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:2",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:update-a-vm-auto-scaling-group-by-id:chunk:2"
+        ]
+      }
+    },
+    "q17": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "compute-services:compute-engine:changes-to-opteron-vms:chunk:0",
+          "compute-services:compute-engine:cloud-gpu-vm:chunk:0",
+          "support:general-information:service-catalog:chunk:16",
+          "support:general-information:glossary-of-terms:chunk:144",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "compute-services:compute-engine:changes-to-opteron-vms:chunk:0",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:update-a-vm-auto-scaling-group-by-id:chunk:2",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:1",
+          "api-reference:compute-services:vm-auto-scaling:auto-scaling-groups:create-a-vm-auto-scaling-group:chunk:2",
+          "api-reference:compute-services:vm-auto-scaling:models:chunk:11"
+        ]
+      }
+    },
+    "q18": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:account-settings:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "support:general-information:service-catalog:chunk:2",
+          "set-up-ionos-cloud:get-started:log-in-dcd:chunk:0",
+          "support:general-information:contact-information:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "support:faq:account-settings:chunk:0",
+          "set-up-ionos-cloud:get-started:log-in-dcd:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:general-information:service-catalog:chunk:2",
+          "support:general-information:contact-information:chunk:0"
+        ]
+      }
+    },
+    "q21": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:0",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:chunk:0",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:1",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:delete-cluster:chunk:0",
+          "support:general-information:service-catalog:chunk:19"
+        ],
+        "hybrid_rerank": [
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:0",
+          "support:general-information:service-catalog:chunk:19",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:chunk:0",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:1",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:chunk:0"
+        ]
+      }
+    },
+    "q22": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "compute-services:compute-engine:cloud-gpu-vm:chunk:0",
+          "support:general-information:service-catalog:chunk:17",
+          "support:general-information:service-catalog:chunk:16",
+          "reference:api-specification-files:api-overview:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:27"
+        ],
+        "hybrid_rerank": [
+          "compute-services:compute-engine:cloud-gpu-vm:chunk:0",
+          "support:general-information:service-catalog:chunk:16",
+          "support:general-information:service-catalog:chunk:17",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0",
+          "reference:api-specification-files:api-overview:chunk:0"
+        ]
+      }
+    },
+    "q23": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:chunk:0",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:0",
+          "support:general-information:service-catalog:chunk:22",
+          "support:general-information:service-catalog:chunk:21",
+          "support:general-information:service-catalog:chunk:19"
+        ],
+        "hybrid_rerank": [
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:create-cluster:chunk:0",
+          "support:general-information:service-catalog:chunk:19",
+          "api-reference:data-analytics:event-streams-for-apache-kafka:clusters:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:116",
+          "support:general-information:service-catalog:chunk:21"
+        ]
+      }
+    },
+    "q24": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:request-domain-ownership:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:request-domain-ownership:chunk:1",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:retrieve-all-domains:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:request-domain-ownership:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:request-domain-ownership:chunk:1",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:retrieve-all-domains:chunk:0",
+          "set-up-ionos-cloud:management:identity-access-management:iam-federation:api-how-tos:create-identity-provider:chunk:0"
+        ]
+      }
+    },
+    "q25": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:costs-and-billing:chunk:0",
+          "support:general-information:price-list:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:103",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:112"
+        ],
+        "hybrid_rerank": [
+          "support:faq:costs-and-billing:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:general-information:service-catalog:chunk:32",
+          "support:faq:trial-conditions:chunk:0",
+          "support:general-information:service-catalog:chunk:21"
+        ]
+      }
+    },
+    "q26": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:data-center-designer:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:162",
+          "support:general-information:glossary-of-terms:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:159",
+          "support:general-information:glossary-of-terms:chunk:28"
+        ],
+        "hybrid_rerank": [
+          "support:faq:data-center-designer:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:112",
+          "support:faq:costs-and-billing:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:0",
+          "support:general-information:service-catalog:chunk:16"
+        ]
+      }
+    },
+    "q27": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 3
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:payment-options:chunk:0",
+          "support:faq:account-settings:chunk:0",
+          "support:faq:trial-conditions:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0",
+          "support:general-information:service-catalog:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "support:faq:data-center-designer:chunk:1",
+          "support:general-information:service-catalog:chunk:1",
+          "support:faq:payment-options:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:0",
+          "support:faq:frequently-asked-questions:chunk:0"
+        ]
+      }
+    },
+    "q28": {
+      "type": "multi_chunk",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "backup-and-storage:backup-service:overview:chunk:0",
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:0",
+          "support:general-information:service-catalog:chunk:4",
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:1",
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:2"
+        ],
+        "hybrid_rerank": [
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:0",
+          "backup-and-storage:backup-service:overview:chunk:0",
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:1",
+          "support:general-information:service-catalog:chunk:4",
+          "backup-and-storage:backup-service:how-tos:enable-object-storage:chunk:2"
+        ]
+      }
+    },
+    "q29": {
+      "type": "definition",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:general-information:glossary-of-terms:chunk:94",
+          "support:general-information:glossary-of-terms:chunk:93",
+          "support:general-information:glossary-of-terms:chunk:140",
+          "support:general-information:glossary-of-terms:chunk:46",
+          "support:general-information:glossary-of-terms:chunk:85"
+        ],
+        "hybrid_rerank": [
+          "support:general-information:glossary-of-terms:chunk:94",
+          "support:general-information:glossary-of-terms:chunk:85",
+          "support:general-information:glossary-of-terms:chunk:140",
+          "support:general-information:glossary-of-terms:chunk:46",
+          "support:general-information:glossary-of-terms:chunk:93"
+        ]
+      }
+    },
+    "q31": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:general-information:glossary-of-terms:chunk:94",
+          "support:general-information:glossary-of-terms:chunk:46",
+          "support:general-information:glossary-of-terms:chunk:85",
+          "support:general-information:glossary-of-terms:chunk:140",
+          "support:faq:frequently-asked-questions:chunk:2"
+        ],
+        "hybrid_rerank": [
+          "support:general-information:glossary-of-terms:chunk:46",
+          "support:general-information:glossary-of-terms:chunk:85",
+          "support:general-information:glossary-of-terms:chunk:94",
+          "support:general-information:glossary-of-terms:chunk:140",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:0"
+        ]
+      }
+    },
+    "q32": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:ai-model-hub:chunk:3",
+          "support:general-information:service-catalog:chunk:3",
+          "ai:ai-model-hub:how-tos:chunk:3"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:error-codes:chunk:4",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:ai-model-hub:chunk:3",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:6",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:2"
+        ]
+      }
+    },
+    "q33": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:general-information:service-catalog:chunk:14",
+          "support:general-information:service-catalog:chunk:13",
+          "support:general-information:service-catalog:chunk:16",
+          "support:general-information:service-catalog:chunk:42",
+          "support:general-information:service-catalog:chunk:11"
+        ],
+        "hybrid_rerank": [
+          "support:general-information:service-catalog:chunk:14",
+          "support:general-information:service-catalog:chunk:42",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0",
+          "support:general-information:service-catalog:chunk:15",
+          "support:general-information:service-catalog:chunk:16"
+        ]
+      }
+    },
+    "q34": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": 5,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:how-tos:document-collections:chunk:2",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:3",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:1",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:8",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:how-tos:document-collections:chunk:5",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:2",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:6",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:0"
+        ]
+      }
+    },
+    "q35": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "api-reference:databases:in-memory-db:restore:create-restore:chunk:0",
+          "api-reference:databases:in-memory-db:replica-set:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:6",
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:models:chunk:5"
+        ],
+        "hybrid_rerank": [
+          "api-reference:databases:in-memory-db:restore:create-restore:chunk:0",
+          "api-reference:databases:in-memory-db:models:chunk:6",
+          "api-reference:databases:in-memory-db:models:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:ensure-replicaset:chunk:1",
+          "api-reference:databases:in-memory-db:replica-set:create-replicaset:chunk:1"
+        ]
+      }
+    },
+    "q36": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "set-up-ionos-cloud:get-started:create-data-center:use-canvas:chunk:0",
+          "set-up-ionos-cloud:get-started:set-user-privileges-data-center:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:36",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:4",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "set-up-ionos-cloud:get-started:set-user-privileges-data-center:chunk:0",
+          "set-up-ionos-cloud:get-started:create-data-center:use-canvas:chunk:0",
+          "support:general-information:service-catalog:chunk:1",
+          "set-up-ionos-cloud:get-started:create-data-center:chunk:0",
+          "support:general-information:service-catalog:chunk:0"
+        ]
+      }
+    },
+    "q37": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 2,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:how-tos:chunk:1",
+          "ai:ai-model-hub:faqs:chunk:0",
+          "ai:ai-model-hub:faqs:chunk:1",
+          "ai:ai-model-hub:advanced-concepts:embeddings:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:3"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:faqs:chunk:0",
+          "ai:ai-model-hub:faqs:chunk:1",
+          "support:general-information:service-catalog:chunk:3",
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:1"
+        ]
+      }
+    },
+    "q38": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:faqs:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:0",
+          "support:faq:costs-and-billing:chunk:0",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:1",
+          "support:general-information:glossary-of-terms:chunk:112"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:faqs:chunk:1",
+          "ai:ai-model-hub:faqs:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:data-handling:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:3",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:1"
+        ]
+      }
+    },
+    "q39": {
+      "type": "multi_chunk",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:how-tos:document-collections:chunk:3",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:1",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:6"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:how-tos:document-collections:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:3",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:0",
+          "ai:ai-model-hub:how-tos:document-collections:migrate-from-document-collections:chunk:6",
+          "ai:ai-model-hub:how-tos:document-collections:chunk:2"
+        ]
+      }
+    },
+    "q41": {
+      "type": "api_fact",
+      "ranks": {
+        "hybrid": null,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "0/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:3",
+          "ai:ai-model-hub:how-tos:chunk:3",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:2",
+          "ai:ai-model-hub:how-tos:chunk:3",
+          "ai:ai-model-hub:how-tos:enrich-generated-images:chunk:0",
+          "ai:ai-model-hub:how-tos:chunk:1",
+          "ai:ai-model-hub:ai-model-hub:chunk:0"
+        ]
+      }
+    },
+    "q42": {
+      "type": "exact_identifier",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "backup-and-storage:backup-service:how-tos:manage-backup-units:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent-windows:chunk:0",
+          "backup-and-storage:backup-service:chunk:0",
+          "backup-and-storage:backup-service:overview:chunk:0",
+          "support:general-information:service-catalog:chunk:2"
+        ],
+        "hybrid_rerank": [
+          "backup-and-storage:backup-service:how-tos:manage-backup-units:chunk:0",
+          "backup-and-storage:backup-service:overview:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent:chunk:0",
+          "backup-and-storage:backup-service:backup-service-faqs:chunk:0",
+          "backup-and-storage:backup-service:how-tos:install-acronis-backup-agent-windows:chunk:0"
+        ]
+      }
+    },
+    "q43": {
+      "type": "how_to",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "support:general-information:glossary-of-terms:chunk:128",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:1",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:4"
+        ],
+        "hybrid_rerank": [
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "support:general-information:service-catalog:chunk:38",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:128",
+          "set-up-ionos-cloud:get-started:configure-data-center:chunk:0"
+        ]
+      }
+    },
+    "q44": {
+      "type": "faq",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:faq:compute-engine:chunk:0",
+          "support:faq:data-center-designer:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:123",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "backup-and-storage:backup-service:how-tos:manage-backup-units:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "support:faq:compute-engine:chunk:0",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "support:faq:data-center-designer:chunk:0",
+          "support:general-information:service-catalog:chunk:2",
+          "support:faq:data-center-designer:chunk:1"
+        ]
+      }
+    },
+    "q45": {
+      "type": "paraphrased",
+      "ranks": {
+        "hybrid": 5,
+        "hybrid_rerank": 2
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:2",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:how-tos:access-management:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:1"
+        ],
+        "hybrid_rerank": [
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:2",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:0",
+          "ai:ai-model-hub:chunk:0",
+          "ai:ai-model-hub:ai-model-hub:chunk:0"
+        ]
+      }
+    },
+    "q46": {
+      "type": "multi_chunk",
+      "ranks": {
+        "hybrid": 3,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "2/2",
+        "hybrid_rerank": "2/2"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:3",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:1",
+          "set-up-ionos-cloud:get-started:create-data-center:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:1",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:3",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:2",
+          "set-up-ionos-cloud:get-started:create-data-center:chunk:0",
+          "set-up-ionos-cloud:get-started:create-data-center:use-xpress:chunk:0"
+        ]
+      }
+    },
+    "q47": {
+      "type": "definition",
+      "ranks": {
+        "hybrid": 1,
+        "hybrid_rerank": 1
+      },
+      "evidence_found": {
+        "hybrid": "1/1",
+        "hybrid_rerank": "1/1"
+      },
+      "retrieved_chunk_ids": {
+        "hybrid": [
+          "support:general-information:glossary-of-terms:chunk:51",
+          "support:general-information:glossary-of-terms:chunk:137",
+          "ai:ai-model-hub:governance-and-compliance:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:1",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:0"
+        ],
+        "hybrid_rerank": [
+          "support:general-information:glossary-of-terms:chunk:51",
+          "ai:ai-model-hub:governance-and-compliance:eu-ai-act:chunk:0",
+          "ai:ai-model-hub:governance-and-compliance:chunk:0",
+          "support:general-information:glossary-of-terms:chunk:150",
+          "support:general-information:glossary-of-terms:chunk:137"
+        ]
+      }
+    }
+  }
+}
