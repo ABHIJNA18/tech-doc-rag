@@ -9,19 +9,26 @@
 # chunks hold each answer (the evidence), we can check where those
 # chunks ended up: hit@1/3/5, MRR and evidence recall, computed by the
 # same retrieval_checks() that score_eval.py uses for graded runs.
-# No answers are generated and nothing is graded: the only API calls
-# are the question embeddings for vector search (well under $0.001).
+# No answers are generated and nothing is graded. The only API calls are
+# the question embeddings for vector search (well under $0.001) and, for
+# hybrid_rerank, one Cohere call per question (about $0.02 in total).
 # The search is called directly, so nothing is traced in Langfuse.
 #
 # Output (printed, and saved in eval/results/<run_name>/):
 #   retrieval_comparison.json   all ranks and averages
 #   retrieval_comparison.md     the same as readable tables:
-#       overall, per question type, and per question (where the
-#       evidence ranked with each method, better/worse than the first)
+#       overall (with search time), per question type, and per question
+#       (where the evidence ranked with each method, better/worse than
+#       the first). For hybrid_rerank also: was the evidence among the
+#       candidates the reranker got to see?
+#
+# Search time leaves out pauses caused by Cohere's rate limit (a trial
+# key allows 10 requests per minute); those are reported separately.
 #
 # Usage:
 #   python scripts/compare_retrievers.py
 #   python scripts/compare_retrievers.py --modes vector,hybrid --run-name search_only_trial
+#   python scripts/compare_retrievers.py --modes hybrid,hybrid_rerank --run-name phase2_rerank_search_only
 # ---------------------------------------------------------
 
 from __future__ import annotations
@@ -31,6 +38,7 @@ import json
 import os
 import statistics
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -45,8 +53,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rag import config  # noqa: E402
 from rag.documents import load_chunks  # noqa: E402
-from rag.golden_set import QUESTION_TYPES, find_golden_set_problems, load_golden_set, retrieval_checks  # noqa: E402
-from rag.retrieval import RETRIEVERS, get_retriever, retrieval_settings  # noqa: E402
+from rag.golden_set import (  # noqa: E402
+    QUESTION_TYPES,
+    evidence_chunk_ids,
+    find_golden_set_problems,
+    load_golden_set,
+    retrieval_checks,
+)
+from rag.reranker import RerankerError  # noqa: E402
+from rag.retrieval import RETRIEVERS, HybridRerankRetriever, get_retriever, retrieval_settings  # noqa: E402
 from run_eval import file_sha256, git_commit_and_dirty  # noqa: E402
 
 
@@ -56,14 +71,74 @@ def search_checks_for_method(golden_records: list[dict[str, Any]], mode: str, to
     checks_by_question = {}
 
     for golden_record in golden_records:
-        retrieved_chunks = retriever.search(golden_record["question"], top_k)
+        rerank_checks = {}
+        retry_wait_seconds = 0.0
+        started = time.perf_counter()
+
+        if isinstance(retriever, HybridRerankRetriever):
+            reranked_search = retriever.search_with_details(golden_record["question"], top_k)
+            retrieved_chunks = reranked_search.results
+            retry_wait_seconds = reranked_search.retry_wait_seconds
+            rerank_checks = {
+                "candidates": len(reranked_search.candidate_chunk_ids),
+                "evidence_in_candidates": bool(
+                    evidence_chunk_ids(golden_record) & set(reranked_search.candidate_chunk_ids)
+                ),
+                "billed_input_tokens": reranked_search.billed_input_tokens,
+                "retry_wait_seconds": round(retry_wait_seconds, 3),
+            }
+        else:
+            retrieved_chunks = retriever.search(golden_record["question"], top_k)
+
+        search_seconds = time.perf_counter() - started - retry_wait_seconds
         retrieved_chunk_ids = [item.chunk["chunk_id"] for item in retrieved_chunks]
         checks_by_question[golden_record["id"]] = {
             **retrieval_checks(golden_record, retrieved_chunk_ids),
             "retrieved_chunk_ids": retrieved_chunk_ids,
+            "search_seconds": round(search_seconds, 3),
+            **rerank_checks,
         }
 
     return checks_by_question
+
+
+# Works out the typical (median) and slow-end (p95) search time of one method.
+def search_time_summary(question_checks: list[dict[str, Any]]) -> dict[str, float]:
+    search_times = [checks["search_seconds"] for checks in question_checks]
+
+    return {
+        "p50": round(statistics.median(search_times), 3),
+        "p95": round(statistics.quantiles(search_times, n=20, method="inclusive")[18], 3),
+    }
+
+
+# Sums up what the reranker was given: how many chunks, missed evidence, tokens, cost and waiting time.
+def rerank_summary(checks_by_question: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    question_checks = list(checks_by_question.values())
+    billed_input_tokens = sum(checks["billed_input_tokens"] for checks in question_checks)
+    price_per_1m_tokens = config.RERANKER_PRICES_USD_PER_1M_TOKENS.get(config.RERANKER_MODEL)
+
+    return {
+        "candidates_mean": round(statistics.mean(checks["candidates"] for checks in question_checks), 1),
+        "evidence_not_in_candidates": [
+            question_id for question_id, checks in checks_by_question.items() if not checks["evidence_in_candidates"]
+        ],
+        "billed_input_tokens": billed_input_tokens,
+        "cost_usd": None if price_per_1m_tokens is None else round(billed_input_tokens * price_per_1m_tokens / 1e6, 6),
+        "retry_wait_seconds": round(sum(checks["retry_wait_seconds"] for checks in question_checks), 1),
+    }
+
+
+# Writes one readable line about what the reranker was given.
+def rerank_summary_line(mode: str, summary: dict[str, Any]) -> str:
+    missed = ", ".join(summary["evidence_not_in_candidates"]) or "none"
+    cost = "unknown" if summary["cost_usd"] is None else f"${summary['cost_usd']:.4f}"
+
+    return (
+        f"- {mode}: {summary['candidates_mean']} candidates per question on average; evidence not among them: "
+        f"{missed}; {summary['billed_input_tokens']} tokens billed ({cost}); {summary['retry_wait_seconds']}s "
+        f"spent on retries (not part of the search time)"
+    )
 
 
 # Averages the search checks of a group of questions (rates as 0-1, MRR and recall as means).
@@ -124,17 +199,24 @@ def comparison_markdown(comparison: dict[str, Any]) -> str:
         "",
         "## Overall",
         "",
-        "| Method | hit@1 | hit@3 | hit@5 | MRR | Evidence recall | All evidence found (multi-fact) |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Method | hit@1 | hit@3 | hit@5 | MRR | Evidence recall | All evidence found (multi-fact) | "
+        "Search time p50 / p95 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
 
     for mode in modes:
         overall = comparison["overall"][mode]
+        search_time = comparison["search_seconds"][mode]
         lines.append(
             f"| {mode} | {format_value(overall['hit_at_1'], True)} | {format_value(overall['hit_at_3'], True)} | "
             f"{format_value(overall['hit_at_5'], True)} | {format_value(overall['mrr'], False)} | "
-            f"{format_value(overall['evidence_recall'], False)} | {format_value(overall['all_evidence_found_multi'], True)} |"
+            f"{format_value(overall['evidence_recall'], False)} | {format_value(overall['all_evidence_found_multi'], True)} | "
+            f"{search_time['p50']:.2f}s / {search_time['p95']:.2f}s |"
         )
+
+    if comparison["reranking"]:
+        lines += ["", "## What the reranker was given", ""]
+        lines += [rerank_summary_line(mode, summary) for mode, summary in comparison["reranking"].items()]
 
     lines += ["", "## By question type (hit@1 / hit@5 / MRR)", ""]
     lines.append("| Type | n | " + " | ".join(modes) + " |")
@@ -200,6 +282,13 @@ def main():
     started_at = datetime.now(timezone.utc)
     run_name = args.run_name or f"search_only_{started_at:%Y%m%d-%H%M}"
 
+    # Set up every method first, so a missing key stops the run before any search.
+    try:
+        for mode in modes:
+            get_retriever(mode)
+    except RerankerError as error:
+        sys.exit(str(error))
+
     print(f"Searching {len(answerable_records)} answerable questions with: {', '.join(modes)} (top {args.top_k}) ...")
     checks_by_mode = {mode: search_checks_for_method(answerable_records, mode, args.top_k) for mode in modes}
 
@@ -219,6 +308,10 @@ def main():
         "git": {"commit": git_commit, "dirty": git_dirty},
         "overall": {
             mode: average_search_checks(list(checks_by_mode[mode].values())) for mode in modes
+        },
+        "search_seconds": {mode: search_time_summary(list(checks_by_mode[mode].values())) for mode in modes},
+        "reranking": {
+            mode: rerank_summary(checks_by_mode[mode]) for mode in modes if mode == HybridRerankRetriever.name
         },
         "by_type": {
             question_type: {
